@@ -19,9 +19,9 @@ import org.firstinspires.ftc.teamcode.mechanisms.Transfer;
 @TeleOp()
 public class FieldRelativeTeleop extends OpMode {
     // Tune these velocities (ticks per second) for your motors
-    private static final double INTAKE_VELOCITY = 1500.0;
-    private static final double TRANSFER_VELOCITY = 1500.0;
-    private static final double SHOOTER_VELOCITY = 2000.0;
+    private static final double INTAKE_VELOCITY = 15000.0;
+    private static final double TRANSFER_VELOCITY = 15000.0;
+    private static final double SHOOTER_VELOCITY = 35000.0;
 
     private final MecanumDrive drive = new MecanumDrive();
     private final Intake intake = new Intake();
@@ -44,8 +44,8 @@ public class FieldRelativeTeleop extends OpMode {
         imu = hardwareMap.get(IMU.class, "imu");
         RevHubOrientationOnRobot revHubOrientationOnRobot =
                 new RevHubOrientationOnRobot(
-                        RevHubOrientationOnRobot.LogoFacingDirection.UP,
-                        RevHubOrientationOnRobot.UsbFacingDirection.FORWARD);
+                        RevHubOrientationOnRobot.LogoFacingDirection.RIGHT,
+                        RevHubOrientationOnRobot.UsbFacingDirection.UP);
 
         imu.initialize(new IMU.Parameters(revHubOrientationOnRobot));
 
@@ -92,7 +92,6 @@ public class FieldRelativeTeleop extends OpMode {
         }
 
         // Hold X: shooter (independent of intake/transfer/drive)
-        /*
         if (gamepad1.x) {
             if (!Scheduler.isScheduled(shootCommand)) {
                 schedule(shootCommand);
@@ -103,7 +102,7 @@ public class FieldRelativeTeleop extends OpMode {
 
         Scheduler.execute();
 
-         */
+
     }
 
     @Override

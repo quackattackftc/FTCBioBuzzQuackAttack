@@ -10,7 +10,7 @@ public class Transfer {
 
     public void init(HardwareMap hardwareMap) {
         this.transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
-        this.transferMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        this.transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
     private void setVelocity(double velocity) {
@@ -23,14 +23,14 @@ public class Transfer {
 
     public Command transfer(double velocityTicksPerSecond) {
         return Command.build()
-                .setExecute(() -> this.setVelocity(velocityTicksPerSecond))
+                .setExecute(() -> this.setVelocity(-velocityTicksPerSecond))
                 .setEnd(endCondition -> stop())
                 .requiring(this);
     }
 
     public Command outTransfer(double velocityTicksPerSecond) {
         return Command.build()
-                .setExecute(() -> this.setVelocity(-velocityTicksPerSecond))
+                .setExecute(() -> this.setVelocity(velocityTicksPerSecond))
                 .setEnd(endCondition -> stop())
                 .requiring(this);
     }

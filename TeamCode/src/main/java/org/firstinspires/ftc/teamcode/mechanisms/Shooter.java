@@ -9,21 +9,21 @@ public class Shooter {
     private DcMotorEx shooter2;
 
     public void init(HardwareMap hardwareMap) {
-        /*
+
         shooter1 = hardwareMap.get(DcMotorEx.class, "shooter1");
         shooter2 = hardwareMap.get(DcMotorEx.class, "shooter2");
-        shooter1.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooter2.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        shooter1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+        shooter2.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
-         */
+
     }
 
     private void setVelocity(double velocity) {
-        /*
-        shooter1.setVelocity(velocity);
-        shooter2.setVelocity(velocity);
 
-         */
+        shooter1.setPower(-1);
+        shooter2.setPower(1);
+
+
     }
 
     private void stop() {
