@@ -1,12 +1,9 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
-import com.pedropathing.ivy.Command;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-
-import java.util.function.DoubleSupplier;
 
 public class MecanumDrive {
     private DcMotor frontLeftMotor;
@@ -29,9 +26,9 @@ public class MecanumDrive {
         backRightMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    private void setPowers(double frontLeftPower, double frontRightPower,
+    public void setPowers(double frontLeftPower, double frontRightPower,
                            double backLeftPower, double backRightPower) {
-        double maxSpeed = 1.0;
+        double maxSpeed = 0.9;
         maxSpeed = Math.max(maxSpeed, Math.abs(frontLeftPower));
         maxSpeed = Math.max(maxSpeed, Math.abs(frontRightPower));
         maxSpeed = Math.max(maxSpeed, Math.abs(backLeftPower));
@@ -48,12 +45,11 @@ public class MecanumDrive {
         backRightMotor.setPower(backRightPower);
     }
 
-    private void stop() {
+    public void stop() {
         setPowers(0, 0, 0, 0);
     }
 
-    // Thanks to FTC16072 for sharing this code!!
-    private void drive(double forward, double right, double rotate) {
+    public void drive(double forward, double right, double rotate) {
         double frontLeftPower = forward + right + rotate;
         double frontRightPower = forward - right - rotate;
         double backLeftPower = forward - right + rotate;
@@ -62,7 +58,7 @@ public class MecanumDrive {
         setPowers(frontLeftPower, frontRightPower, backLeftPower, backRightPower);
     }
 
-    private void driveFieldRelative(double forward, double right, double rotate, double robotAngleRadians) {
+    public void driveFieldRelative(double forward, double right, double rotate, double robotAngleRadians) {
         // convert to polar
         double theta = Math.atan2(forward, right);
         double r = Math.hypot(forward, right);
@@ -74,32 +70,5 @@ public class MecanumDrive {
         double newRight = r * Math.cos(theta);
 
         drive(newForward, newRight, rotate);
-    }
-
-    /**
-     * Continuously drives robot-relatively using live suppliers until interrupted or cancelled.
-     * Schedule once (e.g. in start()), not every loop(), so Ivy doesn't override and call stop() each cycle.
-     */
-    public Command driveCommand(DoubleSupplier forward, DoubleSupplier right, DoubleSupplier rotate) {
-        return Command.build()
-                .setExecute(() -> drive(forward.getAsDouble(), right.getAsDouble(), rotate.getAsDouble()))
-                .setEnd(endCondition -> stop())
-                .requiring(this);
-    }
-
-    /**
-     * Continuously drives field-relatively using live suppliers until interrupted or cancelled.
-     * Reads robotAngleRadians once per cycle. Schedule once (e.g. in start()), not every loop().
-     */
-    public Command driveFieldRelativeCommand(DoubleSupplier forward, DoubleSupplier right,
-                                              DoubleSupplier rotate, DoubleSupplier robotAngleRadians) {
-        return Command.build()
-                .setExecute(() -> driveFieldRelative(
-                        forward.getAsDouble(),
-                        right.getAsDouble(),
-                        rotate.getAsDouble(),
-                        robotAngleRadians.getAsDouble()))
-                .setEnd(endCondition -> stop())
-                .requiring(this);
     }
 }

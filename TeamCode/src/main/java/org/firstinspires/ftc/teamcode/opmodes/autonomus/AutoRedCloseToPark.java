@@ -1,69 +1,71 @@
 package org.firstinspires.ftc.teamcode.opmodes.autonomus;
 
-import static com.pedropathing.api.Paths.line;
-import static com.pedropathing.ivy.Scheduler.schedule;
-import static com.pedropathing.ivy.groups.Groups.sequential;
-import static com.pedropathing.ivy.pedro.PedroCommands.follow;
-
-import com.pedropathing.api.PoseFactory;
-import com.pedropathing.follower.Follower;
-import com.pedropathing.ivy.Command;
-import com.pedropathing.ivy.Scheduler;
-import com.pedropathing.math.Pose;
-import com.pedropathing.paths.Path;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.OpMode;
-
-import org.firstinspires.ftc.teamcode.pedro.Constants;
+import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 /**
- * Simple BIOBUZZ (2026-2027) autonomous: Red Alliance, starting close to the
- * Red Loading Zone (tile A5) and driving into it to park.
- *
- * Pedro Pathing coordinates (141.5 x 141.5 in field, origin at bottom-left tile A1):
- * - Red Loading Zone: tile A5 (x ≈ 0–24, y ≈ 94–118)
- * - Start: tile A6 against the left perimeter wall (adjust x/y for your robot size)
+ * Autonomous: Red Alliance, starting close to the Red Loading Zone and driving to park.
  */
 @Autonomous(name = "Red Close To Park", group = "BIOBUZZ")
-public class AutoRedCloseToPark extends OpMode {
-    private Follower follower;
-    private final PoseFactory poseFactory = PoseFactory.degrees();
+public class AutoRedCloseToPark extends LinearOpMode {
+    private static final double TICKS_PER_REV = 537.7;
+    private static final double WHEEL_DIAMETER_CM = 10.4;
+    private static final double DEFAULT_POWER = 0.5;
 
-    private final Pose startPose = poseFactory.of(9.0, 129.5, 0.0);
-    private final Pose parkPose = poseFactory.of(12.0, 106.0, 0.0);
+    private static final double TICKS_PER_CM =
+            TICKS_PER_REV / (Math.PI * WHEEL_DIAMETER_CM);
 
-    private Path startToPark() {
-        return line(startPose, parkPose).linear(startPose, parkPose);
-    }
-
-    private Command autoRoutine() {
-        return sequential(
-                follow(follower, startToPark())
-        );
-    }
+    private DcMotor fl, fr, bl, br;
 
     @Override
-    public void init() {
-        Scheduler.reset();
-        follower = Constants.create(hardwareMap);
-        follower.setPose(startPose);
-        follower.update();
-    }
+    public void runOpMode() {
+        fl = hardwareMap.get(DcMotor.class, "left_front");
+        fr = hardwareMap.get(DcMotor.class, "right_front");
+        bl = hardwareMap.get(DcMotor.class, "left_back");
+        br = hardwareMap.get(DcMotor.class, "right_back");
 
-    @Override
-    public void start() {
-        schedule(autoRoutine());
-    }
+        fl.setDirection(DcMotorSimple.Direction.REVERSE);
+        bl.setDirection(DcMotorSimple.Direction.REVERSE);
 
-    @Override
-    public void loop() {
-        follower.update();
-        Scheduler.execute();
+        for (DcMotor m : new DcMotor[]{fl, fr, bl, br}) {
+            m.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+            m.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+        }
 
-        telemetry.addData("X", follower.pose().x());
-        telemetry.addData("Y", follower.pose().y());
-        telemetry.addData("Heading", Math.toDegrees(follower.pose().heading()));
-        telemetry.addData("Follower Mode", follower.mode());
+        telemetry.addData("Status", "Initialized");
         telemetry.update();
+
+        waitForStart();
+
+        if (isStopRequested()) return;
+
+        // Drive forward ~60cm into park zone
+        forward(60);
+
+        telemetry.addData("Status", "Park Complete");
+        telemetry.update();
+    }
+
+    private void forward(double cm) {
+        if (!opModeIsActive() || isStopRequested()) return;
+
+        int target = (int) Math.round(cm * TICKS_PER_CM);
+        DcMotor[] motors = {fl, fr, bl, br};
+
+        for (DcMotor m : motors) {
+            m.setTargetPosition(m.getCurrentPosition() + target);
+            m.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+            m.setPower(DEFAULT_POWER);
+        }
+
+        while (opModeIsActive() && !isStopRequested() && (fl.isBusy() && fr.isBusy() && bl.isBusy() && br.isBusy())) {
+            idle();
+        }
+
+        for (DcMotor m : motors) {
+            m.setPower(0);
+        }
     }
 }
