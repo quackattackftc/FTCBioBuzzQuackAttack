@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Intake {
     private DcMotorEx intakeMotor;
 
-    public void init(HardwareMap hardwareMap) {
+    public Intake(HardwareMap hardwareMap) {
         this.intakeMotor = hardwareMap.get(DcMotorEx.class, "intake");
         this.intakeMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }

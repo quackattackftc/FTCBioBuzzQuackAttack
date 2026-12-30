@@ -17,20 +17,18 @@ public class FieldRelativeTeleop extends OpMode {
     private static final double INTAKE_VELOCITY = 15000.0;
     private static final double TRANSFER_VELOCITY = 15000.0;
     private static final double SHOOTER_VELOCITY = 35000.0;
-
-    private final MecanumDrive drive = new MecanumDrive();
-    private final Intake intake = new Intake();
-    private final Transfer transfer = new Transfer();
-    private final Shooter shooter = new Shooter();
     private IMU imu;
+    private MecanumDrive drive;
+    private Intake intake;
+    private Transfer transfer;
+    private Shooter shooter;
 
     @Override
     public void init() {
-        drive.init(hardwareMap);
-        intake.init(hardwareMap);
-        transfer.init(hardwareMap);
-        shooter.init(hardwareMap);
-
+        drive = new MecanumDrive(hardwareMap);
+        intake = new Intake(hardwareMap);
+        transfer = new Transfer(hardwareMap);
+        shooter = new Shooter(hardwareMap);
         imu = hardwareMap.get(IMU.class, "imu");
         RevHubOrientationOnRobot revHubOrientationOnRobot =
                 new RevHubOrientationOnRobot(

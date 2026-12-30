@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class Transfer {
     private DcMotorEx transferMotor;
 
-    public void init(HardwareMap hardwareMap) {
+    public Transfer(HardwareMap hardwareMap) {
         this.transferMotor = hardwareMap.get(DcMotorEx.class, "transfer");
         this.transferMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }

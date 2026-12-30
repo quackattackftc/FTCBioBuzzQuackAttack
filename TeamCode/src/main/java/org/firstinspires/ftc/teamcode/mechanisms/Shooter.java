@@ -6,10 +6,10 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 
 public class Shooter {
 
-    private DcMotorEx shooter1;
-    private DcMotorEx shooter2;
+    private final DcMotorEx shooter1;
+    private final DcMotorEx shooter2;
 
-    public void init(HardwareMap hardwareMap) {
+    public Shooter(HardwareMap hardwareMap) {
         shooter1 = hardwareMap.get(DcMotorEx.class, "shooter1");
         shooter2 = hardwareMap.get(DcMotorEx.class, "shooter2");
         shooter1.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
@@ -17,8 +17,8 @@ public class Shooter {
     }
 
     public void shoot(double velocityTicksPerSecond) {
-        shooter1.setVelocity(-2520);
-        shooter2.setVelocity(2520);
+        shooter1.setVelocity(-velocityTicksPerSecond);
+        shooter2.setVelocity(velocityTicksPerSecond);
     }
 
     public void stop() {
